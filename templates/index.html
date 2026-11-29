@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Wellbeing — Offline Windows</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 24px; max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    h1 { font-size: 1.5rem; font-weight: 600; }
+    .badge { font-size: 0.78rem; background: #064e3b; color: #6ee7b7; padding: 4px 10px; border-radius: 999px; }
+    input[type="date"] { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .kpi-label { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+    .kpi-val { font-size: 2rem; font-weight: 700; }
+    .main-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 720px) { .main-row { grid-template-columns: 1fr; } }
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .app-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .app-row:last-child { border-bottom: none; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 10px; }
+    .bar-bg { width: 100%; height: 6px; background: #0f172a; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+    .weekly { display: flex; align-items: flex-end; justify-content: space-between; height: 130px; gap: 10px; padding-top: 16px; }
+    .w-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .w-bar { width: 100%; max-width: 36px; background: var(--accent); border-radius: 6px 6px 0 0; min-height: 4px; }
+    .w-lbl { font-size: 0.78rem; color: var(--muted); }
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Digital Wellbeing</h1>
+      <span class="badge">100% Offline • Local Only</span>
+    </div>
+    <input type="date" id="datePicker" />
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="kpi-label">Total Screen Time</div>
+      <div class="kpi-val" id="totalTime">0m</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Laptop Unlocks</div>
+      <div class="kpi-val" id="unlocks">0</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Notifications</div>
+      <div class="kpi-val" id="notifications">0</div>
+      <div class="note" id="notifStatus"></div>
+    </div>
+  </div>
+
+  <div class="main-row">
+    <div class="card donut-wrap">
+      <div class="kpi-label" style="align-self:flex-start;">App Breakdown</div>
+      <canvas id="donutCanvas" width="220" height="220"></canvas>
+    </div>
+    <div class="card">
+      <div class="kpi-label">App Usage</div>
+      <div id="appList"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kpi-label">Last 7 Days</div>
+    <div class="weekly" id="weeklyBars"></div>
+    <div class="note" id="dbPath"></div>
+  </div>
+
+  <script>
+    const COLORS = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#f87171', '#f472b6', '#94a3b8'];
+    const picker = document.getElementById('datePicker');
+    picker.value = new Date().toISOString().slice(0, 10);
+
+    function fmtTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      if (h > 0) return `${h}h ${m}m`;
+      if (m > 0) return `${m}m`;
+      return `${sec}s`;
+    }
+
+    function drawDonut(apps, total) {
+      const canvas = document.getElementById('donutCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = 110, cy = 110, r = 82, lw = 24;
+      if (!total) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = lw;
+        ctx.stroke();
+        return;
+      }
+      let start = -Math.PI / 2;
+      apps.slice(0, 7).forEach((app, i) => {
+        const slice = (app.seconds / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, start, start + slice);
+        ctx.strokeStyle = COLORS[i % COLORS.length];
+        ctx.lineWidth = lw;
+        ctx.stroke();
+        start += slice;
+      });
+    }
+
+    async function loadStats() {
+      const res = await fetch(`/api/stats?date=${picker.value}`);
+      const data = await res.json();
+      document.getElementById('totalTime').textContent = fmtTime(data.total_seconds);
+      document.getElementById('unlocks').textContent = data.unlocks;
+      document.getElementById('notifications').textContent = data.notifications;
+      document.getElementById('notifStatus').textContent = `Listener: ${data.notification_status}`;
+      document.getElementById('dbPath').textContent = `Local DB: ${data.db_path}`;
+
+      drawDonut(data.apps, data.total_seconds);
+
+      const list = document.getElementById('appList');
+      list.innerHTML = data.apps.length ? '' : '<div class="note">No activity recorded for this date yet.</div>';
+      data.apps.forEach((app, i) => {
+        const pct = data.total_seconds ? Math.round((app.seconds / data.total_seconds) * 100) : 0;
+        const color = COLORS[i % COLORS.length];
+        list.innerHTML += `
+          <div class="app-row">
+            <div style="flex:1; padding-right:12px;">
+              <div><span class="dot" style="background:${color}"></span>${app.name}</div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%; background:${color}"></div></div>
+            </div>
+            <div style="font-weight:600;">${fmtTime(app.seconds)}</div>
+          </div>`;
+      });
+
+      const weekly = document.getElementById('weeklyBars');
+      const maxW = Math.max(...data.weekly.map(w => w.seconds), 1);
+      weekly.innerHTML = data.weekly.map(w => {
+        const h = Math.max(6, Math.round((w.seconds / maxW) * 90));
+        return `<div class="w-col"><div class="w-bar" style="height:${h}px" title="${fmtTime(w.seconds)}"></div><div class="w-lbl">${w.label}</div></div>`;
+      }).join('');
+    }
+
+    picker.addEventListener('change', loadStats);
+    loadStats();
+    setInterval(loadStats, 10000);
+  </script>
+</body>
+</html>
