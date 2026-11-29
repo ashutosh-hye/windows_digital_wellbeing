@@ -3,87 +3,138 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Digital Wellbeing — Offline Windows</title>
+  <title>Digital Wellbeing</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
+      --bg: #0b1120;
+      --card: #161f33;
+      --card-hover: #1e2942;
+      --border: #26334d;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 24px; max-width: 960px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
-    h1 { font-size: 1.5rem; font-weight: 600; }
-    .badge { font-size: 0.78rem; background: #064e3b; color: #6ee7b7; padding: 4px 10px; border-radius: 999px; }
-    input[type="date"] { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
-    .kpi-label { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
-    .kpi-val { font-size: 2rem; font-weight: 700; }
-    .main-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; margin-bottom: 24px; }
-    @media (max-width: 720px) { .main-row { grid-template-columns: 1fr; } }
-    .donut-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .app-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    body { background: var(--bg); color: var(--text); padding: 24px; max-width: 960px; margin: 0 auto; user-select: none; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .title-wrap { display: flex; align-items: center; gap: 12px; }
+    h1 { font-size: 1.45rem; font-weight: 600; }
+    .badge { font-size: 0.75rem; background: #064e3b; color: #6ee7b7; padding: 4px 10px; border-radius: 999px; }
+    input[type="date"] { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; }
+    .kpi-label { color: var(--muted); font-size: 0.84rem; margin-bottom: 4px; }
+    .kpi-val { font-size: 1.9rem; font-weight: 700; }
+    .main-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (max-width: 740px) { .main-row { grid-template-columns: 1fr; } }
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+    #donutSvg { width: 100%; max-width: 420px; height: auto; overflow: visible; }
+    .app-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 10px; border-radius: 12px; cursor: pointer; transition: background 0.15s; border-bottom: 1px solid var(--border); }
     .app-row:last-child { border-bottom: none; }
+    .app-row:hover { background: var(--card-hover); }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 10px; }
-    .bar-bg { width: 100%; height: 6px; background: #0f172a; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+    .sub-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .bar-bg { width: 100%; height: 6px; background: #0b1120; border-radius: 4px; margin-top: 6px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 4px; }
-    .weekly { display: flex; align-items: flex-end; justify-content: space-between; height: 130px; gap: 10px; padding-top: 16px; }
+    .weekly { display: flex; align-items: flex-end; justify-content: space-between; height: 120px; gap: 10px; padding-top: 14px; }
     .w-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
-    .w-bar { width: 100%; max-width: 36px; background: var(--accent); border-radius: 6px 6px 0 0; min-height: 4px; }
+    .w-bar { width: 100%; max-width: 38px; background: var(--accent); border-radius: 6px 6px 0 0; min-height: 4px; }
     .w-lbl { font-size: 0.78rem; color: var(--muted); }
-    .note { font-size: 0.8rem; color: var(--muted); margin-top: 12px; }
+    .note { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+    .btn { background: var(--accent); color: #0b1120; border: none; padding: 8px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 10px; cursor: pointer; }
+    .detail-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .timer-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    input[type="number"] { background: #0b1120; color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; width: 100px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Digital Wellbeing</h1>
-      <span class="badge">100% Offline • Local Only</span>
-    </div>
-    <input type="date" id="datePicker" />
-  </header>
+  <div id="homeView">
+    <header>
+      <div class="title-wrap">
+        <h1>Digital Wellbeing</h1>
+        <span class="badge">100% Offline</span>
+      </div>
+      <input type="date" id="datePicker" />
+    </header>
 
-  <div class="grid">
-    <div class="card">
-      <div class="kpi-label">Total Screen Time</div>
-      <div class="kpi-val" id="totalTime">0m</div>
+    <div class="grid">
+      <div class="card">
+        <div class="kpi-label">Total Screen Time</div>
+        <div class="kpi-val" id="totalTime">0m</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Laptop Unlocks</div>
+        <div class="kpi-val" id="unlocks">0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Notifications</div>
+        <div class="kpi-val" id="notifications">0</div>
+        <div class="note" id="notifStatus"></div>
+      </div>
     </div>
-    <div class="card">
-      <div class="kpi-label">Laptop Unlocks</div>
-      <div class="kpi-val" id="unlocks">0</div>
+
+    <div class="main-row">
+      <div class="card donut-wrap">
+        <div class="kpi-label" style="align-self:flex-start;">App Breakdown (Click any app)</div>
+        <svg id="donutSvg" viewBox="-210 -150 420 300"></svg>
+      </div>
+      <div class="card">
+        <div class="kpi-label">App Usage (Click for details & timer)</div>
+        <div id="appList"></div>
+      </div>
     </div>
+
     <div class="card">
-      <div class="kpi-label">Notifications</div>
-      <div class="kpi-val" id="notifications">0</div>
-      <div class="note" id="notifStatus"></div>
+      <div class="kpi-label">Last 7 Days</div>
+      <div class="weekly" id="weeklyBars"></div>
+      <div class="note" id="dbPath"></div>
     </div>
   </div>
 
-  <div class="main-row">
-    <div class="card donut-wrap">
-      <div class="kpi-label" style="align-self:flex-start;">App Breakdown</div>
-      <canvas id="donutCanvas" width="220" height="220"></canvas>
+  <div id="detailView" class="hidden">
+    <div class="detail-header">
+      <button class="btn-ghost" onclick="goHome()">← Back to Dashboard</button>
+      <h1 id="dAppName">App</h1>
+      <span></span>
     </div>
-    <div class="card">
-      <div class="kpi-label">App Usage</div>
-      <div id="appList"></div>
-    </div>
-  </div>
 
-  <div class="card">
-    <div class="kpi-label">Last 7 Days</div>
-    <div class="weekly" id="weeklyBars"></div>
-    <div class="note" id="dbPath"></div>
+    <div class="grid">
+      <div class="card">
+        <div class="kpi-label">Screen Time Today</div>
+        <div class="kpi-val" id="dTime">0m</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Times Opened</div>
+        <div class="kpi-val" id="dOpens">0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Notifications</div>
+        <div class="kpi-val" id="dNotifs">0</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="kpi-label">Daily App Timer (Limit in minutes, 0 = No limit)</div>
+      <div class="timer-row">
+        <input type="number" id="limitInput" min="0" max="1440" value="0" />
+        <button class="btn" onclick="saveLimit()">Set App Timer</button>
+        <span class="note" id="limitSavedMsg"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="kpi-label">Last 7 Days for this App</div>
+      <div class="weekly" id="dWeeklyBars"></div>
+    </div>
   </div>
 
   <script>
     const COLORS = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#f87171', '#f472b6', '#94a3b8'];
     const picker = document.getElementById('datePicker');
     picker.value = new Date().toISOString().slice(0, 10);
+    let currentApp = null;
 
     function fmtTime(sec) {
       const h = Math.floor(sec / 3600);
@@ -93,68 +144,180 @@
       return `${sec}s`;
     }
 
-    function drawDonut(apps, total) {
-      const canvas = document.getElementById('donutCanvas');
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const cx = 110, cy = 110, r = 82, lw = 24;
+    function polarToCartesian(r, angleRad) {
+      return { x: r * Math.cos(angleRad), y: r * Math.sin(angleRad) };
+    }
+
+    function drawLabeledDonut(apps, total) {
+      const svg = document.getElementById('donutSvg');
+      svg.innerHTML = '';
+      const R = 78;
+      const strokeW = 24;
+
       if (!total) {
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = lw;
-        ctx.stroke();
+        svg.innerHTML = `<circle cx="0" cy="0" r="${R}" fill="none" stroke="#26334d" stroke-width="${strokeW}"/>
+          <text x="0" y="5" text-anchor="middle" fill="#94a3b8" font-size="14">No data yet</text>`;
         return;
       }
-      let start = -Math.PI / 2;
-      apps.slice(0, 7).forEach((app, i) => {
-        const slice = (app.seconds / total) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, start, start + slice);
-        ctx.strokeStyle = COLORS[i % COLORS.length];
-        ctx.lineWidth = lw;
-        ctx.stroke();
-        start += slice;
+
+      let startAngle = -Math.PI / 2;
+      const topApps = apps.slice(0, 6);
+      const otherSec = apps.slice(6).reduce((s, a) => s + a.seconds, 0);
+      if (otherSec > 0) topApps.push({ name: 'Other', seconds: otherSec, clickable: false });
+
+      topApps.forEach((app, i) => {
+        const sliceAngle = (app.seconds / total) * Math.PI * 2;
+        const endAngle = startAngle + sliceAngle;
+        const midAngle = startAngle + sliceAngle / 2;
+        const color = COLORS[i % COLORS.length];
+
+        const p1 = polarToCartesian(R, startAngle);
+        const p2 = polarToCartesian(R, endAngle - 0.01);
+        const largeArc = sliceAngle > Math.PI ? 1 : 0;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${p1.x} ${p1.y} A ${R} ${R} 0 ${largeArc} 1 ${p2.x} ${p2.y}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', color);
+        path.setAttribute('stroke-width', strokeW);
+        path.style.cursor = app.clickable === false ? 'default' : 'pointer';
+        if (app.clickable !== false) {
+          path.addEventListener('click', () => openAppDetail(app.name));
+        }
+        svg.appendChild(path);
+
+        // Outer label with leader line for slices >= 5%
+        if (app.seconds / total >= 0.05) {
+          const lp1 = polarToCartesian(R + 14, midAngle);
+          const lp2 = polarToCartesian(R + 30, midAngle);
+          const isRight = Math.cos(midAngle) >= 0;
+          const lp3x = lp2.x + (isRight ? 18 : -18);
+
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          line.setAttribute('points', `${lp1.x},${lp1.y} ${lp2.x},${lp2.y} ${lp3x},${lp2.y}`);
+          line.setAttribute('fill', 'none');
+          line.setAttribute('stroke', color);
+          line.setAttribute('stroke-width', '1.4');
+          svg.appendChild(line);
+
+          const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          label.setAttribute('x', lp3x + (isRight ? 5 : -5));
+          label.setAttribute('y', lp2.y + 4);
+          label.setAttribute('text-anchor', isRight ? 'start' : 'end');
+          label.setAttribute('fill', '#e2e8f0');
+          label.setAttribute('font-size', '11');
+          label.style.cursor = app.clickable === false ? 'default' : 'pointer';
+          label.textContent = `${app.name.slice(0, 12)} (${fmtTime(app.seconds)})`;
+          if (app.clickable !== false) {
+            label.addEventListener('click', () => openAppDetail(app.name));
+          }
+          svg.appendChild(label);
+        }
+        startAngle = endAngle;
       });
+
+      const centerMain = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      centerMain.setAttribute('x', '0');
+      centerMain.setAttribute('y', '-2');
+      centerMain.setAttribute('text-anchor', 'middle');
+      centerMain.setAttribute('fill', '#f8fafc');
+      centerMain.setAttribute('font-size', '18');
+      centerMain.setAttribute('font-weight', '700');
+      centerMain.textContent = fmtTime(total);
+      svg.appendChild(centerMain);
+
+      const centerSub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      centerSub.setAttribute('x', '0');
+      centerSub.setAttribute('y', '16');
+      centerSub.setAttribute('text-anchor', 'middle');
+      centerSub.setAttribute('fill', '#94a3b8');
+      centerSub.setAttribute('font-size', '11');
+      centerSub.textContent = 'Today';
+      svg.appendChild(centerSub);
     }
 
     async function loadStats() {
+      if (currentApp) return;
       const res = await fetch(`/api/stats?date=${picker.value}`);
       const data = await res.json();
       document.getElementById('totalTime').textContent = fmtTime(data.total_seconds);
       document.getElementById('unlocks').textContent = data.unlocks;
       document.getElementById('notifications').textContent = data.notifications;
       document.getElementById('notifStatus').textContent = `Listener: ${data.notification_status}`;
-      document.getElementById('dbPath').textContent = `Local DB: ${data.db_path}`;
+      document.getElementById('dbPath').textContent = `Offline DB: ${data.db_path}`;
 
-      drawDonut(data.apps, data.total_seconds);
+      drawLabeledDonut(data.apps, data.total_seconds);
 
       const list = document.getElementById('appList');
       list.innerHTML = data.apps.length ? '' : '<div class="note">No activity recorded for this date yet.</div>';
       data.apps.forEach((app, i) => {
         const pct = data.total_seconds ? Math.round((app.seconds / data.total_seconds) * 100) : 0;
         const color = COLORS[i % COLORS.length];
-        list.innerHTML += `
-          <div class="app-row">
-            <div style="flex:1; padding-right:12px;">
-              <div><span class="dot" style="background:${color}"></span>${app.name}</div>
-              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%; background:${color}"></div></div>
-            </div>
-            <div style="font-weight:600;">${fmtTime(app.seconds)}</div>
-          </div>`;
+        const row = document.createElement('div');
+        row.className = 'app-row';
+        row.onclick = () => openAppDetail(app.name);
+        const limitBadge = app.limit_minutes > 0 ? ` • Limit: ${app.limit_minutes}m` : '';
+        row.innerHTML = `
+          <div style="flex:1; padding-right:12px;">
+            <div><span class="dot" style="background:${color}"></span>${app.name}</div>
+            <div class="sub-meta">Opened ${app.opens}x${limitBadge}</div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%; background:${color}"></div></div>
+          </div>
+          <div style="font-weight:600;">${fmtTime(app.seconds)}</div>`;
+        list.appendChild(row);
       });
 
       const weekly = document.getElementById('weeklyBars');
       const maxW = Math.max(...data.weekly.map(w => w.seconds), 1);
       weekly.innerHTML = data.weekly.map(w => {
-        const h = Math.max(6, Math.round((w.seconds / maxW) * 90));
+        const h = Math.max(6, Math.round((w.seconds / maxW) * 84));
         return `<div class="w-col"><div class="w-bar" style="height:${h}px" title="${fmtTime(w.seconds)}"></div><div class="w-lbl">${w.label}</div></div>`;
       }).join('');
     }
 
+    async function openAppDetail(appName) {
+      currentApp = appName;
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('detailView').classList.remove('hidden');
+      document.getElementById('limitSavedMsg').textContent = '';
+
+      const res = await fetch(`/api/app/${encodeURIComponent(appName)}?date=${picker.value}`);
+      const d = await res.json();
+      document.getElementById('dAppName').textContent = d.app_name;
+      document.getElementById('dTime').textContent = fmtTime(d.seconds);
+      document.getElementById('dOpens').textContent = `${d.opens} times`;
+      document.getElementById('dNotifs').textContent = d.notifications;
+      document.getElementById('limitInput').value = d.limit_minutes || 0;
+
+      const weekly = document.getElementById('dWeeklyBars');
+      const maxW = Math.max(...d.weekly.map(w => w.seconds), 1);
+      weekly.innerHTML = d.weekly.map(w => {
+        const h = Math.max(6, Math.round((w.seconds / maxW) * 84));
+        return `<div class="w-col"><div class="w-bar" style="height:${h}px" title="${fmtTime(w.seconds)} (${w.opens} opens)"></div><div class="w-lbl">${w.label}</div></div>`;
+      }).join('');
+    }
+
+    function goHome() {
+      currentApp = null;
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+      loadStats();
+    }
+
+    async function saveLimit() {
+      if (!currentApp) return;
+      const mins = parseInt(document.getElementById('limitInput').value || '0', 10);
+      await fetch('/api/limit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ app_name: currentApp, limit_minutes: mins }),
+      });
+      document.getElementById('limitSavedMsg').textContent = mins > 0 ? `Saved: ${mins}m daily limit` : 'Timer removed';
+    }
+
     picker.addEventListener('change', loadStats);
     loadStats();
-    setInterval(loadStats, 10000);
+    setInterval(loadStats, 8000);
   </script>
 </body>
 </html>
